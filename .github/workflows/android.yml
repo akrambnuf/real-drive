@@ -48,6 +48,9 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOT
 
+      - name: Point the export preset at the debug keystore
+        run: sed -i "s|__DEBUG_KEYSTORE__|$HOME/.android/debug.keystore|" export_presets.cfg
+
       - name: Import project
         run: $HOME/godot/godot --headless --path . --import || true
 
@@ -58,7 +61,6 @@ jobs:
         run: |
           mkdir -p build
           echo "--- templates:"; ls -la "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable" | head -30
-          echo "--- editor settings:"; cat "$HOME/.config/godot/editor_settings-4.4.tres"
           echo "--- sdk:"; ls "$ANDROID_HOME/build-tools"; ls "$ANDROID_HOME/platforms"
           $HOME/godot/godot --headless --verbose --path . --export-debug "Android" build/REAL-DRIVE.apk 2>&1 | grep -viE "loading|scan|reimport|step " | tail -60
           ls -la build
