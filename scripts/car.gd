@@ -15,6 +15,12 @@ var ext_throttle := 0.0          # -1 .. 1
 var ext_steer := 0.0             # -1 right .. 1 left
 var ext_brake := 0.0             # 0 .. 1
 
+# Set by on-screen touch buttons (phones).
+var touch_gas := false
+var touch_brake := false
+var touch_left := false
+var touch_right := false
+
 var _steer := 0.0
 var _model: Node3D
 var _wheels: Array[VehicleWheel3D] = []
@@ -56,6 +62,12 @@ func _physics_process(delta: float) -> void:
 				throttle = -0.5
 		if Input.is_physical_key_pressed(KEY_SPACE):
 			brake = 1.0
+
+	if touch_gas:
+		throttle = 1.0
+	if touch_brake:
+		brake = 1.0
+	steer = clampf(steer + float(int(touch_left) - int(touch_right)), -1.0, 1.0)
 
 	# Less steering lock at speed, so the car stays stable on the highway.
 	var lock := MAX_STEER / (1.0 + speed_kmh() / 80.0)

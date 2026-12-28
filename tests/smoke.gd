@@ -41,6 +41,13 @@ func _process(_delta: float) -> bool:
 		_check(car.speed_kmh() < _speed_before_brake * 0.5, "brakes slow the car (%.1f -> %.1f km/h in 2s)" % [_speed_before_brake, car.speed_kmh()])
 		print("first-person camera current: ", _main.camera.is_current())
 		_check(_main.camera.is_current(), "camera active")
+		var gas := _main.find_child("GasButton", true, false) as TouchScreenButton
+		_check(gas != null, "touch gas button exists")
+		if gas:
+			gas.pressed.emit()
+			_check(car.touch_gas, "touch gas button sets the car flag")
+			gas.released.emit()
+			_check(not car.touch_gas, "releasing gas clears the flag")
 		print("RESULT: ", "FAILED" if _failed else "PASSED")
 		quit(1 if _failed else 0)
 	return false

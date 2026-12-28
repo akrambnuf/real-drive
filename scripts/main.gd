@@ -11,6 +11,8 @@ var camera: Camera3D
 var first_person := false
 var _rng := RandomNumberGenerator.new()
 var _window_tex: ImageTexture
+var _hud: CanvasLayer
+var _speed_label: Label
 
 
 func _ready() -> void:
@@ -32,6 +34,59 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 
+	_build_touch_controls()
+
+
+func _build_touch_controls() -> void:
+	_hud = CanvasLayer.new()
+	add_child(_hud)
+	_speed_label = Label.new()
+	_speed_label.add_theme_font_size_override("font_size", 28)
+	_speed_label.position = Vector2(20, 16)
+	_hud.add_child(_speed_label)
+
+	var specs := [
+		["LeftButton", Color(1, 1, 1), "touch_left"],
+		["RightButton", Color(1, 1, 1), "touch_right"],
+		["GasButton", Color(0.2, 1.0, 0.4), "touch_gas"],
+		["BrakeButton", Color(1.0, 0.3, 0.2), "touch_brake"],
+	]
+	var tex := _circle_texture()
+	for spec in specs:
+		var b := TouchScreenButton.new()
+		b.name = spec[0]
+		b.texture_normal = tex
+		b.modulate = spec[1]
+		var shape := CircleShape2D.new()
+		shape.radius = 80.0
+		b.shape = shape
+		var flag: String = spec[2]
+		b.pressed.connect(func(): car.set(flag, true))
+		b.released.connect(func(): car.set(flag, false))
+		_hud.add_child(b)
+	_layout_touch_controls()
+	get_viewport().size_changed.connect(_layout_touch_controls)
+
+
+func _layout_touch_controls() -> void:
+	var size := get_viewport().get_visible_rect().size
+	var y := size.y - 170.0
+	_hud.get_node("LeftButton").position = Vector2(170, y)
+	_hud.get_node("RightButton").position = Vector2(350, y)
+	_hud.get_node("BrakeButton").position = Vector2(size.x - 350, y)
+	_hud.get_node("GasButton").position = Vector2(size.x - 170, y)
+
+
+func _circle_texture() -> ImageTexture:
+	var s := 160
+	var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
+	var r := s / 2.0
+	for y in s:
+		for x in s:
+			var inside := Vector2(x + 0.5 - r, y + 0.5 - r).length() < r - 2.0
+			img.set_pixel(x, y, Color(1, 1, 1, 0.35) if inside else Color(0, 0, 0, 0))
+	return ImageTexture.create_from_image(img)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_C:
@@ -39,6 +94,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_speed_label.text = "%d km/h" % int(car.speed_kmh())
 	var xf := car.global_transform
 	if first_person:
 		camera.global_position = xf * Vector3(0.0, 1.0, 0.2)
