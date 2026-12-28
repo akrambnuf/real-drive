@@ -57,7 +57,10 @@ jobs:
       - name: Export APK
         run: |
           mkdir -p build
-          $HOME/godot/godot --headless --path . --export-debug "Android" build/REAL-DRIVE.apk
+          echo "--- templates:"; ls -la "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable" | head -30
+          echo "--- editor settings:"; cat "$HOME/.config/godot/editor_settings-4.4.tres"
+          echo "--- sdk:"; ls "$ANDROID_HOME/build-tools"; ls "$ANDROID_HOME/platforms"
+          $HOME/godot/godot --headless --verbose --path . --export-debug "Android" build/REAL-DRIVE.apk 2>&1 | grep -viE "loading|scan|reimport|step " | tail -60
           ls -la build
 
       - name: Verify APK signature
